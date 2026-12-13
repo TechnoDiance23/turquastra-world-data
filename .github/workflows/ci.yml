@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 Mehmet Timur AKGÜL
+# SPDX-License-Identifier: AGPL-3.0-only
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests, manifest validation, generated docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[test]"
+      - run: pytest
+      - name: Validate manifests, schemas, licences and checksums
+        run: python -m twd.validate
+        working-directory: scripts
+      - name: Generated documentation tables are current
+        run: python -m twd.catalogue --check
+        working-directory: scripts
+      - name: Rebuild the admin-1 layers and the water mask from pinned sources
+        run: |
+          python -m twd.admin1
+          python -m twd.water
+          git diff --stat --exit-code -- boundaries adjacency hydrography
+        working-directory: scripts
+
+  reuse:
+    name: REUSE compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+
+  gitleaks:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  links:
+    name: Link check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # Release download URLs are placeholders until the first data release exists.
+          args: >-
+            --no-progress --max-retries 3
+            --exclude 'releases/download'
+            --exclude '^https://github.com/TechnoDiance23/turquastra-world-data'
+            './**/*.md'
+          fail: true

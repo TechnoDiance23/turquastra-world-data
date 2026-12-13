@@ -1,0 +1,18 @@
+name: Data issue
+description: A wrong, missing or broken value or geometry in a dataset
+labels: [data]
+body:
+  - type: input
+    id: dataset
+    attributes: {label: Dataset id and version, placeholder: "natural-earth-admin1-simplified 0.1.0"}
+    validations: {required: true}
+  - type: input
+    id: features
+    attributes: {label: Feature id(s), placeholder: "adm1_code, tile col_row, …"}
+  - type: textarea
+    id: problem
+    attributes: {label: What is wrong, description: "Expected vs. actual. Boundary disputes follow the upstream source (see docs/accuracy-and-limitations.md)."}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Evidence, description: "Link to an authoritative source and its licence, if you suggest a correction."}

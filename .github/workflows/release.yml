@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 Mehmet Timur AKGÜL
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Data release: triggered by a tag data-vX.Y.Z. Rebuilds every artefact from the pinned upstream sources, verifies
+# the results against manifests/datasets.json, and creates a DRAFT GitHub Release with the assets and SHA256SUMS.
+# A maintainer reviews the draft (licences, attribution, digests) before publishing it.
+name: Data release
+
+on:
+  push:
+    tags: ["data-v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Data version to build (X.Y.Z)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the draft release
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Normalise version
+        run: echo "VERSION=${VERSION#data-v}" >> "$GITHUB_ENV"
+      - name: Version matches the manifests
+        run: |
+          test "$(python -c 'import json;print(json.load(open("manifests/datasets.json"))["release"])')" = "$VERSION"
+      - run: pip install -e ".[test]"
+      - run: pytest
+      - name: Rebuild git-tracked datasets and require identical bytes
+        working-directory: scripts
+        run: |
+          python -m twd.admin1
+          python -m twd.water
+          git diff --exit-code -- boundaries adjacency hydrography
+      - name: Download pinned raster sources (SHA-256 verified)
+        working-directory: scripts
+        run: python -m twd.download natural-earth-1-hr-lc-sr-w-dr natural-earth-sr-hr
+      - name: Build raster tiles
+        working-directory: scripts
+        run: |
+          python -m twd.raster ../.cache/downloads/natural-earth-1-hr-lc-sr-w-dr/NE1_HR_LC_SR_W_DR.zip ../.cache/work/terrain --source-id natural-earth-1-hr-lc-sr-w-dr
+          python -m twd.raster ../.cache/downloads/natural-earth-sr-hr/SR_HR.zip ../.cache/work/relief --source-id natural-earth-sr-hr
+          python -m twd.gibs ../.cache/work/bluemarble.png
+          python -m twd.raster ../.cache/work/bluemarble.png ../.cache/work/satellite --source-id nasa-blue-marble-ng-gibs --allow-unpinned
+      - name: Package release assets
+        working-directory: scripts
+        run: |
+          for spec in terrain-natural-earth-1-hr-tiles:terrain:../terrain/natural-earth-1-hr \
+                      relief-natural-earth-sr-hr-tiles:relief:../relief/natural-earth-sr-hr \
+                      satellite-nasa-blue-marble-ng-tiles:satellite:../satellite/nasa-blue-marble-ng; do
+            IFS=: read -r name work dir <<< "$spec"
+            python -m twd.package tiles --version "$VERSION" --name "$name" --tiles-dir "../.cache/work/$work/tiles" \
+              --notice "$dir/NOTICE.md" --notice "$dir/manifest.json"
+          done
+          python -m twd.package sums --version "$VERSION"
+      - name: Assets must match manifests/datasets.json
+        working-directory: scripts
+        run: python -m twd.validate --dist "../dist/$VERSION"
+      - name: Create draft release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          draft: true
+          tag_name: data-v${{ env.VERSION }}
+          name: Turquastra World Data ${{ env.VERSION }}
+          body_path: CHANGELOG.md
+          files: |
+            dist/${{ env.VERSION }}/*.tar
+            dist/${{ env.VERSION }}/SHA256SUMS
+            dist/${{ env.VERSION }}/release-manifest.json

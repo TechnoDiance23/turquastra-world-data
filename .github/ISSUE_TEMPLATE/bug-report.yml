@@ -1,0 +1,11 @@
+name: Pipeline bug
+description: A script, test or workflow does not behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: command
+    attributes: {label: Command and output, render: shell}
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes: {label: Environment, placeholder: "OS, Python, shapely/GEOS versions"}

@@ -1,0 +1,12 @@
+name: Licence or attribution concern
+description: A licence, attribution or provenance problem with a dataset
+labels: [licensing]
+body:
+  - type: input
+    id: dataset
+    attributes: {label: Dataset id or path}
+    validations: {required: true}
+  - type: textarea
+    id: concern
+    attributes: {label: Concern, description: "Which term is not met, and a link to the provider's official licence page."}
+    validations: {required: true}
