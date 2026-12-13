@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-13T21:18:09Z",
+  "tool": "python -m twd.admin1",
+  "environment": {
+    "python": "3.13.18",
+    "shapely": "2.2.0",
+    "geos": "3.14.1",
+    "pyproj": "3.8.0"
+  },
+  "input": {
+    "source_id": "natural-earth-admin1-10m",
+    "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
+    "features": 4596,
+    "vertices": 1295319,
+    "invalid_geometries": [
+      "BRA-1294"
+    ],
+    "coverage_valid": true
+  },
+  "parameters": {
+    "coverage_simplify_tolerance_deg": 0.08,
+    "coordinate_precision_deg": 0.0001,
+    "min_shared_border_km": 0.05,
+    "adjacency_tolerance_deg": 0.001
+  },
+  "outputs": {
+    "boundaries/natural-earth-admin1/admin1-simplified.geojson": {
+      "sha256": "74179c140bf1a62750763f4e325d47041e7a25aef28364217f820c7bbc9ace4f",
+      "bytes": 4110586,
+      "features": 4596,
+      "vertices": 132808,
+      "geometries_repaired_after_rounding": 1,
+      "coverage_valid": true
+    },
+    "adjacency/natural-earth-admin1/admin1-adjacency.csv": {
+      "sha256": "9535238dbfc08390b021371a55b3d29fe97dfcf2783bfc4afd7de068e82526d1",
+      "bytes": 588712,
+      "pairs": 10979,
+      "international_pairs": 1996,
+      "near_within_tolerance_pairs": 212
+    }
+  }
+}

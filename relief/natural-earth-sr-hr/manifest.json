@@ -1,0 +1,22 @@
+{
+  "dataset": "relief-natural-earth-sr-hr",
+  "grid": "geometry/grid-mercator-v1.json#overview",
+  "crs_equivalent": "EPSG:3857 (cropped)",
+  "overview": {
+    "file": "overview.webp",
+    "width": 4096,
+    "height": 3472,
+    "sha256": "8ee6565b595657a30c0ad2dc9d8681bc424931ad32c23ae9b3a05c3139214e01"
+  },
+  "tiles": {
+    "tile": 512,
+    "cols": 40,
+    "rows": 34,
+    "width": 20480,
+    "height": 17358,
+    "naming": "{col}_{row}.webp",
+    "delivery": "release asset (see manifests/datasets.json)"
+  },
+  "source_id": "natural-earth-sr-hr",
+  "source_sha256": "b2619fff2fc73c17152983c066adfaa25c4b626916b822bad2fae8bcd9be41a5"
+}

@@ -1,0 +1,22 @@
+{
+  "dataset": "satellite-nasa-blue-marble-ng",
+  "grid": "geometry/grid-mercator-v1.json#overview",
+  "crs_equivalent": "EPSG:3857 (cropped)",
+  "overview": {
+    "file": "overview.webp",
+    "width": 4096,
+    "height": 3471,
+    "sha256": "735163694cfbd19c4a645601029f2a814919d94e6c28776a46649cda17d0e39b"
+  },
+  "tiles": {
+    "tile": 512,
+    "cols": 40,
+    "rows": 34,
+    "width": 20480,
+    "height": 17358,
+    "naming": "{col}_{row}.webp",
+    "delivery": "release asset (see manifests/datasets.json)"
+  },
+  "source_id": "nasa-blue-marble-ng-gibs",
+  "source_sha256": "e498ab9c4fc2ea69526330ad149678b2f13613b86bc7e9132200a3a57662d7ed"
+}

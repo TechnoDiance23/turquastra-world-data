@@ -1,0 +1,8 @@
+# Satellite colour (NASA Blue Marble: Next Generation) – notice
+
+- **Source:** Blue Marble: Next Generation (2004 monthly composite, 500 m), produced by Reto Stöckli, NASA Earth Observatory (NASA Goddard Space Flight Center); retrieved from NASA's Global Imagery Browse Services (GIBS), layer `BlueMarble_NextGeneration`.
+- **Credit (requested by NASA):** "NASA Earth Observatory". Acknowledgement used by this project: *"Blue Marble: Next Generation imagery courtesy of NASA Earth Observatory (Reto Stöckli). We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)."*
+- **Terms (checked 2026-12-13):** NASA material is generally not subject to copyright in the United States; NASA must be acknowledged as the source; use must not state or imply NASA endorsement of any product, service or project; the NASA insignia and logotype are **not** included and may not be used (<https://www.nasa.gov/nasa-brand-center/images-and-media/>, <https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/>, <https://www.earthdata.nasa.gov/learn/use-data/data-use-policy>).
+- **NASA does not endorse Turquastra World Data, Hegomonica, or any other product built with this imagery.**
+- **Modification:** reprojected to the cropped spherical-Mercator grid (`geometry/grid-mercator-v1.json`), resampled and WebP-encoded. Known source limitations (from NASA): noise over open water, cloud-affected tropical lowlands, uniform deep-ocean colour, seasonal snow/cloud confusion.
+- **Copyright status outside the United States** of NASA imagery is not addressed by NASA's guidelines; users outside the US should check local law.

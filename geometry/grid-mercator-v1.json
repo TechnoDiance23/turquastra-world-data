@@ -1,0 +1,40 @@
+{
+  "name": "Turquastra cropped spherical-Mercator grid",
+  "version": "1.0.0",
+  "description": "Pixel/grid coordinate system shared by the terrain, relief, satellite and hydrography rasters and by grid-path vector products. x = (lon + 180) / 360 * width; y = (1 - ln(tan(pi/4 + lat/2)) / pi) / 2 * width - top, with lat clamped to [lat_min, lat_max] first. Equivalent to EPSG:3857 (Web Mercator sphere) scaled and cropped.",
+  "crs_equivalent": "EPSG:3857",
+  "clamp": { "lat_min": -80.0, "lat_max": 84.0 },
+  "levels": {
+    "overview": {
+      "width": 8192,
+      "top": 329,
+      "height": 6943,
+      "north_lat": 83.63323431019973,
+      "south_lat": -79.99716840285254,
+      "unit_at_equator_m": 4891.97
+    },
+    "detail": {
+      "width": 65536,
+      "top": 2632,
+      "height": 55544,
+      "north_lat": 83.63323431019973,
+      "south_lat": -79.99716840285254,
+      "unit_at_equator_m": 611.5
+    }
+  },
+  "epsg3857_bounds": {
+    "minx": -20037508.342789244,
+    "miny": -15536896.117358062,
+    "maxx": 20037508.342789244,
+    "maxy": 18428050.275216572
+  },
+  "raster_layout": {
+    "tile": 512,
+    "detail_cols": 40,
+    "detail_rows": 34,
+    "detail_width_px": 20480,
+    "detail_height_px": 17358,
+    "tile_naming": "{col}_{row}.webp, col 0 at 180°W, row 0 at the northern crop edge; the last row is padded by repeating its bottom line",
+    "pixel_registration": "row r samples Mercator ordinate top + (r + 0.5) * height / rows (pixel centres)"
+  }
+}

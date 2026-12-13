@@ -1,0 +1,786 @@
+{
+  "$schema": "./schema/dataset-record.schema.json",
+  "release": "0.1.0",
+  "datasets": [
+    {
+      "id": "natural-earth-admin1-simplified",
+      "name": "Admin-1 boundaries, coverage-simplified (Natural Earth 5.1.2)",
+      "status": "published",
+      "version": "0.1.0",
+      "description": "4,596 first-level administrative regions (states, provinces and equivalents) with topology-preserving simplification; shared borders stay identical between neighbours.",
+      "original_provider": "Natural Earth (NACIS)",
+      "source_url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson",
+      "source_version": "5.1.2",
+      "download_date": "2026-12-13",
+      "sources": [
+        {
+          "source_id": "natural-earth-admin1-10m",
+          "role": "geometry and attributes"
+        }
+      ],
+      "files": [
+        {
+          "path": "boundaries/natural-earth-admin1/admin1-simplified.geojson",
+          "sha256": "74179c140bf1a62750763f4e325d47041e7a25aef28364217f820c7bbc9ace4f",
+          "bytes": 4110586,
+          "media_type": "application/geo+json"
+        }
+      ],
+      "crs": "EPSG:4326 (RFC 7946 GeoJSON, lon/lat degrees)",
+      "licence": {
+        "spdx": "LicenseRef-NaturalEarth-PD AND CC0-1.0",
+        "source_licence": "Public domain (Natural Earth terms of use)",
+        "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "owner_contribution": "Processing contributions dedicated under CC0 1.0 (owner decision pending confirmation, see docs/licensing-matrix.md)."
+      },
+      "attribution": {
+        "required": false,
+        "text": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+        "notes": "Credit is optional for Natural Earth; this project always gives it."
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Natural Earth data is in the public domain; no permission required.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.naturalearthdata.com/about/terms-of-use/"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.admin1",
+        "reproducible": "full",
+        "build_record": "provenance/natural-earth-admin1.build.json",
+        "steps": [
+          "download pinned GeoJSON and verify SHA-256",
+          "sort by adm1_code",
+          "shapely.coverage_simplify(tolerance=0.08°, simplify_boundary=True)",
+          "round coordinates to 1e-4° and repair the one geometry invalid after rounding (BRA-1294, invalid in the source)",
+          "orient rings counter-clockwise (RFC 7946)",
+          "compute geodesic area on WGS84 from the unsimplified source",
+          "copy selected Natural Earth attributes unchanged"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Initial build from Natural Earth v5.1.2. Replaces the legacy per-ring Douglas–Peucker simplification (which did not preserve shared edges) and drops every application-specific identifier, name, grouping and override."
+        }
+      ],
+      "limitations": [
+        "De facto boundaries as drawn by Natural Earth; disputed areas follow Natural Earth's editorial choices (see docs/accuracy-and-limitations.md).",
+        "Simplified geometry: up to a few kilometres of displacement; not for legal, cadastral or navigational use."
+      ]
+    },
+    {
+      "id": "natural-earth-admin1-adjacency",
+      "name": "Admin-1 adjacency table with shared-border length",
+      "status": "published",
+      "version": "0.1.0",
+      "description": "Pairs of admin-1 regions whose borders run together, with geodesic shared-border length, computed on the unsimplified Natural Earth geometry.",
+      "original_provider": "Natural Earth (NACIS)",
+      "source_url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson",
+      "source_version": "5.1.2",
+      "download_date": "2026-12-13",
+      "sources": [
+        {
+          "source_id": "natural-earth-admin1-10m",
+          "role": "geometry"
+        }
+      ],
+      "files": [
+        {
+          "path": "adjacency/natural-earth-admin1/admin1-adjacency.csv",
+          "sha256": "9535238dbfc08390b021371a55b3d29fe97dfcf2783bfc4afd7de068e82526d1",
+          "bytes": 588712,
+          "media_type": "text/csv"
+        }
+      ],
+      "crs": "n/a (lengths in km on the WGS84 ellipsoid)",
+      "licence": {
+        "spdx": "LicenseRef-NaturalEarth-PD AND CC0-1.0",
+        "source_licence": "Public domain (Natural Earth terms of use)",
+        "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "owner_contribution": "Processing contributions dedicated under CC0 1.0 (owner decision pending confirmation, see docs/licensing-matrix.md)."
+      },
+      "attribution": {
+        "required": false,
+        "text": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Natural Earth data is in the public domain; no permission required.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.naturalearthdata.com/about/terms-of-use/"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.admin1",
+        "reproducible": "full",
+        "build_record": "provenance/natural-earth-admin1.build.json",
+        "steps": [
+          "candidate pairs: boundaries within 0.001° (STRtree dwithin)",
+          "shared length = mean of each boundary's length within 0.001° of the other (WGS84 geodesic)",
+          "drop pairs under 0.05 km (point contacts)",
+          "contact = shared_edge when identical vertices share at least 0.05 km, else near_within_tolerance"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Initial build. Replaces the legacy adjacency computed on application-specific region ids; agreement with that table on shared_edge pairs is 10,708 of 10,767."
+        }
+      ],
+      "limitations": [
+        "near_within_tolerance pairs (212) include contacts across very narrow water or Natural Earth slivers; filter on contact = shared_edge for strict land borders."
+      ]
+    },
+    {
+      "id": "grid-mercator-v1",
+      "name": "Cropped spherical-Mercator grid specification",
+      "status": "published",
+      "version": "0.1.0",
+      "description": "Definition of the pixel/grid coordinate system shared by the raster products.",
+      "original_provider": "Mehmet Timur AKGÜL (original specification)",
+      "source_url": null,
+      "source_version": "1.0.0",
+      "download_date": null,
+      "sources": [],
+      "files": [
+        {
+          "path": "geometry/grid-mercator-v1.json",
+          "sha256": "87cbeefdbbbc6b9b013fcc8fc451b478c6ea6439f4f49ee06b0abd15cfc34c91",
+          "bytes": 1481,
+          "media_type": "application/json"
+        }
+      ],
+      "crs": "EPSG:3857-equivalent, cropped 83.633°N–79.997°S",
+      "licence": {
+        "spdx": "CC0-1.0",
+        "source_licence": "Original work",
+        "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "owner_contribution": "Dedicated under CC0 1.0."
+      },
+      "attribution": {
+        "required": false,
+        "text": ""
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Original specification by the owner.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": []
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": ""
+      },
+      "processing": {
+        "pipeline": "hand-written; parameters match scripts/twd/projection.py",
+        "reproducible": "full",
+        "steps": []
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Extracted from the legacy map builders' parameters."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "id": "terrain-natural-earth-1-hr",
+      "name": "Terrain colour raster (Natural Earth I, high resolution)",
+      "status": "published-with-release-assets",
+      "version": "0.1.0",
+      "description": "Land cover, shaded relief, water and drainages, reprojected; 4096 px overview in git, 20480 × 17358 px detail tiles as a release asset.",
+      "original_provider": "Natural Earth (NACIS)",
+      "source_url": "https://naciscdn.org/naturalearth/10m/raster/NE1_HR_LC_SR_W_DR.zip",
+      "source_version": "NE1_HR_LC_SR_W_DR (archive SHA-256 8841d081…)",
+      "download_date": null,
+      "sources": [
+        {
+          "source_id": "natural-earth-1-hr-lc-sr-w-dr",
+          "role": "pixels"
+        }
+      ],
+      "files": [
+        {
+          "path": "terrain/natural-earth-1-hr/overview.webp",
+          "sha256": "acd37a48b92ded8bd7e10f93c0ac6cc9875696d3bc478f35a9d35cf779588e76",
+          "bytes": 1285294,
+          "media_type": "image/webp"
+        },
+        {
+          "path": "terrain/natural-earth-1-hr/manifest.json",
+          "sha256": "c81024b715b0464513e48f13918d287c754b77b082ce9ba2e46cc1b826466047",
+          "bytes": 651,
+          "media_type": "application/json"
+        },
+        {
+          "path": "terrain/natural-earth-1-hr/NOTICE.md",
+          "sha256": "8141d994ee978a0996a26a72bf2a10a09318546b6bab160876fb825850b139fb",
+          "bytes": 919,
+          "media_type": "text/markdown"
+        }
+      ],
+      "release_assets": [
+        {
+          "name": "terrain-natural-earth-1-hr-tiles.tar",
+          "sha256": "85fb8bf04ed9eedf774903276780a7484ad10d22f58b2982cddfc3fd39cc06e4",
+          "bytes": 15728640,
+          "download_url": "https://github.com/TechnoDiance23/turquastra-world-data/releases/download/data-v0.1.0/terrain-natural-earth-1-hr-tiles.tar",
+          "url_status": "placeholder – no release exists yet"
+        }
+      ],
+      "crs": "geometry/grid-mercator-v1.json (EPSG:3857-equivalent, cropped)",
+      "licence": {
+        "spdx": "LicenseRef-NaturalEarth-PD AND CC0-1.0",
+        "source_licence": "Public domain (Natural Earth terms of use)",
+        "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "owner_contribution": "Processing contributions dedicated under CC0 1.0 (owner decision pending confirmation, see docs/licensing-matrix.md)."
+      },
+      "attribution": {
+        "required": false,
+        "text": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Natural Earth data is in the public domain; no permission required.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.naturalearthdata.com/about/terms-of-use/"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.raster <source> <out> --source-id natural-earth-1-hr-lc-sr-w-dr",
+        "reproducible": "partial",
+        "steps": [
+          "verify source archive SHA-256",
+          "Lanczos column resample",
+          "row-wise latitude interpolation into the cropped Mercator grid (pixel centres)",
+          "WebP: overview q86, tiles q80, 512 px, 40 columns"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Imported from the legacy map build (overview and 1,360 tiles, unchanged bytes); tiles packaged as a deterministic tar release asset."
+        }
+      ],
+      "limitations": [
+        "Cartographic colours, not a land-cover classification.",
+        "Source archive digest recorded at legacy build time, not re-verified (naciscdn.org unreachable from the preparation environment)."
+      ],
+      "download_date_note": "Downloaded for the legacy build; the date was not recorded. The archive digest is recorded in manifests/sources.json."
+    },
+    {
+      "id": "relief-natural-earth-sr-hr",
+      "name": "Shaded relief raster (Natural Earth SR_HR)",
+      "status": "published-with-release-assets",
+      "version": "0.1.0",
+      "description": "Grey shaded relief reprojected to the grid; overview in git, detail tiles as a release asset.",
+      "original_provider": "Natural Earth (NACIS)",
+      "source_url": "https://naciscdn.org/naturalearth/10m/raster/SR_HR.zip",
+      "source_version": "SR_HR (archive SHA-256 b2619fff…)",
+      "download_date": null,
+      "sources": [
+        {
+          "source_id": "natural-earth-sr-hr",
+          "role": "pixels"
+        }
+      ],
+      "files": [
+        {
+          "path": "relief/natural-earth-sr-hr/overview.webp",
+          "sha256": "8ee6565b595657a30c0ad2dc9d8681bc424931ad32c23ae9b3a05c3139214e01",
+          "bytes": 604118,
+          "media_type": "image/webp"
+        },
+        {
+          "path": "relief/natural-earth-sr-hr/manifest.json",
+          "sha256": "ad705e1c8e8050dd8d477ee36f073d21929de7bd1c79b4cfa0e77cec75b77137",
+          "bytes": 641,
+          "media_type": "application/json"
+        },
+        {
+          "path": "relief/natural-earth-sr-hr/NOTICE.md",
+          "sha256": "716bb83f229e130ac14352a2a0e0ce64341555d0d3e95b66f86e03fa3b854506",
+          "bytes": 756,
+          "media_type": "text/markdown"
+        }
+      ],
+      "release_assets": [
+        {
+          "name": "relief-natural-earth-sr-hr-tiles.tar",
+          "sha256": "50e6ec0e2c984a3a048e7fe2df00d4ff397b083afd21a7d0a1beb85a5eea350b",
+          "bytes": 9431040,
+          "download_url": "https://github.com/TechnoDiance23/turquastra-world-data/releases/download/data-v0.1.0/relief-natural-earth-sr-hr-tiles.tar",
+          "url_status": "placeholder – no release exists yet"
+        }
+      ],
+      "crs": "geometry/grid-mercator-v1.json (EPSG:3857-equivalent, cropped)",
+      "licence": {
+        "spdx": "LicenseRef-NaturalEarth-PD AND CC0-1.0",
+        "source_licence": "Public domain (Natural Earth terms of use)",
+        "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "owner_contribution": "Processing contributions dedicated under CC0 1.0 (owner decision pending confirmation, see docs/licensing-matrix.md)."
+      },
+      "attribution": {
+        "required": false,
+        "text": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Natural Earth data is in the public domain; no permission required.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.naturalearthdata.com/about/terms-of-use/"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.raster <source> <out> --source-id natural-earth-sr-hr",
+        "reproducible": "partial",
+        "steps": [
+          "verify source archive SHA-256",
+          "Lanczos column resample",
+          "row-wise latitude interpolation into the cropped Mercator grid (pixel centres)",
+          "WebP: overview q86, tiles q80, 512 px, 40 columns"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Imported from the legacy map build (overview and 1,360 tiles, unchanged bytes); tiles packaged as a deterministic tar release asset."
+        }
+      ],
+      "limitations": [
+        "Hillshade brightness, not elevation values.",
+        "Source archive digest not re-verified (see terrain)."
+      ],
+      "download_date_note": "Downloaded for the legacy build; the date was not recorded. The archive digest is recorded in manifests/sources.json."
+    },
+    {
+      "id": "satellite-nasa-blue-marble-ng",
+      "name": "Satellite colour raster (NASA Blue Marble: Next Generation)",
+      "status": "published-with-release-assets",
+      "version": "0.1.0",
+      "description": "True-colour land surface reprojected to the grid; overview in git, detail tiles as a release asset.",
+      "original_provider": "NASA Earth Observatory (Reto Stöckli); served by NASA GIBS",
+      "source_url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi (layer BlueMarble_NextGeneration)",
+      "source_version": "Blue Marble NG 2004 composite, 500 m",
+      "download_date": "2026-12-02",
+      "sources": [
+        {
+          "source_id": "nasa-blue-marble-ng-gibs",
+          "role": "pixels"
+        }
+      ],
+      "files": [
+        {
+          "path": "satellite/nasa-blue-marble-ng/overview.webp",
+          "sha256": "735163694cfbd19c4a645601029f2a814919d94e6c28776a46649cda17d0e39b",
+          "bytes": 893440,
+          "media_type": "image/webp"
+        },
+        {
+          "path": "satellite/nasa-blue-marble-ng/manifest.json",
+          "sha256": "f2922d41840ef640f49998ccc17feff8bbc7b2ec0541edec732e6ef40cec8ddf",
+          "bytes": 649,
+          "media_type": "application/json"
+        },
+        {
+          "path": "satellite/nasa-blue-marble-ng/NOTICE.md",
+          "sha256": "69bbc450a83f4528b54ac66fb7e4c8acf2f9333d12f42676cc81ba7d4c103f4e",
+          "bytes": 1744,
+          "media_type": "text/markdown"
+        }
+      ],
+      "release_assets": [
+        {
+          "name": "satellite-nasa-blue-marble-ng-tiles.tar",
+          "sha256": "e9c13274fafecd953701f03fc6402bd2301636a89a565c90faab24e7da7ba394",
+          "bytes": 12165120,
+          "download_url": "https://github.com/TechnoDiance23/turquastra-world-data/releases/download/data-v0.1.0/satellite-nasa-blue-marble-ng-tiles.tar",
+          "url_status": "placeholder – no release exists yet"
+        }
+      ],
+      "crs": "geometry/grid-mercator-v1.json (EPSG:3857-equivalent, cropped)",
+      "licence": {
+        "spdx": "LicenseRef-NASA-Imagery",
+        "source_licence": "NASA imagery: generally not subject to copyright in the United States; acknowledgement and no-endorsement conditions",
+        "licence_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "owner_contribution": "Mechanical reprojection only; the owner claims no rights in the imagery."
+      },
+      "attribution": {
+        "required": true,
+        "text": "Blue Marble: Next Generation imagery courtesy of NASA Earth Observatory (Reto Stöckli). We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). NASA does not endorse this project.",
+        "notes": "Do not use the NASA insignia or logotype."
+      },
+      "redistribution": {
+        "permitted": "conditional",
+        "basis": "NASA material is generally not subject to copyright in the United States (NASA images and media guidelines; Earthdata data use policy).",
+        "conditions": [
+          "Acknowledge NASA Earth Observatory as the source.",
+          "State or imply no NASA endorsement.",
+          "No NASA insignia/logotype.",
+          "Copyright status outside the United States is not addressed by NASA; users abroad should check local law."
+        ],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+          "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
+          "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.raster <source> <out> --source-id nasa-blue-marble-ng-gibs",
+        "reproducible": "partial",
+        "steps": [
+          "assemble equirectangular mosaic from GIBS WMS (python -m twd.gibs)",
+          "verify source archive SHA-256",
+          "Lanczos column resample",
+          "row-wise latitude interpolation into the cropped Mercator grid (pixel centres)",
+          "WebP: overview q86, tiles q80, 512 px, 40 columns"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Imported from the legacy map build (overview and 1,360 tiles, unchanged bytes); tiles packaged as a deterministic tar release asset."
+        }
+      ],
+      "limitations": [
+        "2004 composite; seasonal snow/cloud artefacts noted by NASA.",
+        "GIBS renders on request: a fresh mosaic may not be byte-identical to the one used (digest recorded in manifests/sources.json)."
+      ]
+    },
+    {
+      "id": "hydrography-natural-earth-inland-water",
+      "name": "Inland water mask (Natural Earth lakes and rivers)",
+      "status": "published",
+      "version": "0.1.0",
+      "description": "8192 × 6943 RGB WebP: R water cover, G lake-interior proxy, B river flag, on the grid.",
+      "original_provider": "Natural Earth (NACIS)",
+      "source_url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson",
+      "source_version": "5.1.2",
+      "download_date": "2026-12-13",
+      "sources": [
+        {
+          "source_id": "natural-earth-lakes-10m",
+          "role": "geometry"
+        },
+        {
+          "source_id": "natural-earth-lakes-europe-10m",
+          "role": "geometry"
+        },
+        {
+          "source_id": "natural-earth-lakes-north-america-10m",
+          "role": "geometry"
+        },
+        {
+          "source_id": "natural-earth-rivers-10m",
+          "role": "geometry"
+        }
+      ],
+      "files": [
+        {
+          "path": "hydrography/natural-earth-inland-water/water-mask.webp",
+          "sha256": "66e4fda72da66b4acc509a119ca116e4128739440e7406f54ff54b42a2c017c6",
+          "bytes": 456064,
+          "media_type": "image/webp"
+        },
+        {
+          "path": "hydrography/natural-earth-inland-water/NOTICE.md",
+          "sha256": "26e0438e2bbf52cd3ad8900469949457cb0824fa9337569e8aa060692712b091",
+          "bytes": 718,
+          "media_type": "text/markdown"
+        }
+      ],
+      "crs": "geometry/grid-mercator-v1.json (detail level, rendered at 1/8 scale)",
+      "licence": {
+        "spdx": "LicenseRef-NaturalEarth-PD AND CC0-1.0",
+        "source_licence": "Public domain (Natural Earth terms of use)",
+        "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "owner_contribution": "Processing contributions dedicated under CC0 1.0 (owner decision pending confirmation, see docs/licensing-matrix.md)."
+      },
+      "attribution": {
+        "required": false,
+        "text": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+      },
+      "redistribution": {
+        "permitted": "yes",
+        "basis": "Natural Earth data is in the public domain; no permission required.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.naturalearthdata.com/about/terms-of-use/"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": "Source is public domain; no share-alike or database-right obligation."
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.water",
+        "reproducible": "full",
+        "steps": [
+          "download pinned GeoJSON and verify SHA-256",
+          "rasterise lakes (holes kept as land) and rivers (width by scalerank) at 2× supersampling",
+          "box-downsample, blur-derived interior proxy, lossless WebP"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Rebuilt from pinned Natural Earth v5.1.2 sources; output is byte-identical to the legacy file (SHA-256 66e4fda7…)."
+        }
+      ],
+      "limitations": [
+        "G channel is not bathymetry.",
+        "Rivers drawn at fixed widths; small streams exaggerated."
+      ]
+    },
+    {
+      "id": "coastline-garabogazkol-osm-extract",
+      "name": "Garabogazköl / Caspian shoreline extract (OpenStreetMap)",
+      "status": "published",
+      "version": "0.1.0",
+      "description": "Three features (lagoon outline, lagoon banks, Caspian shoreline segment) used by the coastline pipeline's lagoon repair.",
+      "original_provider": "OpenStreetMap contributors",
+      "source_url": "https://www.openstreetmap.org/relation/3202653",
+      "source_version": "OSM relation 3202653 v59; ways 235843172 v37, 397182606 v17, 165072056 v45",
+      "download_date": "2026-10-08",
+      "sources": [],
+      "files": [
+        {
+          "path": "coastlines/garabogazkol/garabogazkol-osm.geojson",
+          "sha256": "a100b21f105338b67dd524232a2b89b48500f2e23ebab46344d7ed8b98f47764",
+          "bytes": 94736,
+          "media_type": "application/geo+json"
+        },
+        {
+          "path": "coastlines/garabogazkol/NOTICE.md",
+          "sha256": "0e3712beb7077006f4d16da93506fbdcd86ebea828629bda8797a5cbb8e62773",
+          "bytes": 885,
+          "media_type": "text/markdown"
+        }
+      ],
+      "crs": "EPSG:4326",
+      "licence": {
+        "spdx": "ODbL-1.0",
+        "source_licence": "ODbL 1.0 (contents DbCL 1.0)",
+        "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "owner_contribution": "Extraction and simplification; offered under ODbL 1.0 as required."
+      },
+      "attribution": {
+        "required": true,
+        "text": "© OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.",
+        "notes": "Link https://www.openstreetmap.org/copyright where possible."
+      },
+      "redistribution": {
+        "permitted": "conditional",
+        "basis": "ODbL 1.0 permits redistribution of derivative databases.",
+        "conditions": [
+          "Attribute OpenStreetMap contributors.",
+          "Keep ODbL 1.0 (share-alike) for this file and any derivative database.",
+          "Offer the database or the method of derivation (ODbL 4.6): the object history URLs are in each feature."
+        ],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://www.openstreetmap.org/copyright",
+          "https://opendatacommons.org/licenses/odbl/1-0/"
+        ]
+      },
+      "derivative_database": {
+        "status": "odbl-derivative-database",
+        "notes": "Extract of OpenStreetMap; licensed under ODbL 1.0."
+      },
+      "processing": {
+        "pipeline": "manual extraction from the cited OSM object versions",
+        "reproducible": "partial",
+        "steps": [
+          "take the listed OSM object versions",
+          "clip the Caspian shoreline to the coastal window stored in properties.window"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Imported unchanged from the legacy coastline scripts."
+        }
+      ],
+      "limitations": [
+        "Covers one small area only."
+      ]
+    },
+    {
+      "id": "admin1-osm-coastline",
+      "name": "Admin-1 regions clipped to the OpenStreetMap coastline (candidate)",
+      "status": "candidate-blocked",
+      "version": "0.1.0",
+      "description": "Natural Earth admin-1 regions intersected with the OSM land mask, uncovered coastal land assigned by shared border or geoBoundaries gbOpen membership. Not published: awaiting owner legal decision.",
+      "original_provider": "OpenStreetMap contributors; Natural Earth; geoBoundaries and its per-country providers",
+      "source_url": "https://osmdata.openstreetmap.de/data/land-polygons.html",
+      "source_version": "OSM land polygons of 2026-10-08; NE admin-1 (identical to 5.1.2); gbOpen commit 9469f09",
+      "download_date": "2026-10-08",
+      "sources": [
+        {
+          "source_id": "osm-land-polygons-split-4326",
+          "role": "coastline"
+        },
+        {
+          "source_id": "natural-earth-admin1-10m",
+          "role": "internal borders and ids"
+        },
+        {
+          "source_id": "geoboundaries-gbopen",
+          "role": "membership evidence and some split geometry"
+        }
+      ],
+      "files": [],
+      "release_assets": [
+        {
+          "name": "admin1-osm-coastline-CANDIDATE.geojson.gz",
+          "sha256": "8d86e524d936913f748ba6fc6e5a8cc5ddf7a471706648c8aa985b9b1bcb07ec",
+          "bytes": 11924730,
+          "download_url": null,
+          "url_status": "not to be released until unblocked"
+        }
+      ],
+      "crs": "EPSG:4326",
+      "licence": {
+        "spdx": "ODbL-1.0",
+        "source_licence": "ODbL 1.0 (OSM) + public domain (NE) + per-file gbOpen licences",
+        "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "owner_contribution": "Conflation method; would be offered under ODbL 1.0."
+      },
+      "attribution": {
+        "required": true,
+        "text": "© OpenStreetMap contributors (ODbL 1.0); geoBoundaries (Runfola et al. 2020) and the per-country sources in provenance/geoboundaries-gbopen-files.json; Made with Natural Earth."
+      },
+      "redistribution": {
+        "permitted": "no",
+        "basis": "Blocked pending owner decision: 1 incompatible gbOpen file (SGP) and 62 files needing a compatibility decision contributed to the build.",
+        "conditions": [
+          "Rebuild with the default allow-list, or obtain a legal decision on the review list."
+        ],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "provenance/geoboundaries-gbopen-files.json",
+          "provenance/licence-checks.json"
+        ]
+      },
+      "derivative_database": {
+        "status": "odbl-derivative-database",
+        "notes": "Derivative Database of OpenStreetMap; must be offered under ODbL 1.0 with the method (scripts/coast) when published."
+      },
+      "processing": {
+        "pipeline": "python -m coast.land / coast.gbdl / coast.gbproj / coast.conflate / coast.repair / coast.qa / coast.write_geojson",
+        "reproducible": "partial",
+        "steps": [
+          "see scripts/coast/README.md"
+        ]
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Converted from the legacy grid-path file to GeoJSON keyed by adm1_code (python -m twd.convert_gridpaths); 1 region (UMI-5172) is empty after rounding."
+        }
+      ],
+      "limitations": [
+        "Manual-review land (about 3.4% of the land mask: Antarctic ice shelves, Greenland islets, Aral Sea bed) is not assigned to any region."
+      ]
+    },
+    {
+      "id": "elevation-terrarium",
+      "name": "Elevation tiles (Terrarium) – fetch script only",
+      "status": "script-only",
+      "version": "0.1.0",
+      "description": "No elevation data is redistributed. python -m twd.terrarium fetches tiles for a bounding box from the official bucket and writes the required attribution.",
+      "original_provider": "Terrain Tiles on AWS Open Data (Mapzen; tilezen/joerd) and its upstream providers",
+      "source_url": "https://registry.opendata.aws/terrain-tiles/",
+      "source_version": "rolling",
+      "download_date": null,
+      "sources": [
+        {
+          "source_id": "terrain-tiles-terrarium",
+          "role": "tiles"
+        }
+      ],
+      "files": [],
+      "crs": "Web Mercator XYZ tiles (EPSG:3857)",
+      "licence": {
+        "spdx": "LicenseRef-TerrainTiles-MultiSource",
+        "source_licence": "Per source: public domain (USGS SRTM/GMTED/3DEP, NOAA ETOPO1), CC BY 4.0 (Geoscience Australia, Kartverket), CC BY 3.0 NZ (LINZ), CC BY 3.0 AT, OGL-Canada, OGL v3 (UK EA), EU-DEM (Copernicus), INEGI free use, ArcticDEM unlicensed",
+        "licence_url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+        "owner_contribution": "Script only."
+      },
+      "attribution": {
+        "required": true,
+        "text": "See scripts/twd/terrarium.py ATTRIBUTION (written to ATTRIBUTION.txt next to every download)."
+      },
+      "redistribution": {
+        "permitted": "no",
+        "basis": "Not redistributed by this repository: mixed per-source terms, some marked 'All rights reserved' in the attribution list.",
+        "conditions": [],
+        "verified_on": "2026-12-13",
+        "evidence": [
+          "https://registry.opendata.aws/terrain-tiles/",
+          "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+        ]
+      },
+      "derivative_database": {
+        "status": "not-applicable",
+        "notes": ""
+      },
+      "processing": {
+        "pipeline": "cd scripts && python -m twd.terrarium --bbox W S E N --zoom Z",
+        "reproducible": "full",
+        "steps": []
+      },
+      "modification_history": [
+        {
+          "date": "2026-12-13",
+          "version": "0.1.0",
+          "change": "Script added."
+        }
+      ],
+      "limitations": []
+    }
+  ]
+}

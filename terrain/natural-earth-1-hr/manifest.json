@@ -1,0 +1,22 @@
+{
+  "dataset": "terrain-natural-earth-1-hr",
+  "grid": "geometry/grid-mercator-v1.json#overview",
+  "crs_equivalent": "EPSG:3857 (cropped)",
+  "overview": {
+    "file": "overview.webp",
+    "width": 4096,
+    "height": 3472,
+    "sha256": "acd37a48b92ded8bd7e10f93c0ac6cc9875696d3bc478f35a9d35cf779588e76"
+  },
+  "tiles": {
+    "tile": 512,
+    "cols": 40,
+    "rows": 34,
+    "width": 20480,
+    "height": 17358,
+    "naming": "{col}_{row}.webp",
+    "delivery": "release asset (see manifests/datasets.json)"
+  },
+  "source_id": "natural-earth-1-hr-lc-sr-w-dr",
+  "source_sha256": "8841d08155415f0556462846dcb845a4ccb8f12390b0e0ba36ffde55efadeb56"
+}

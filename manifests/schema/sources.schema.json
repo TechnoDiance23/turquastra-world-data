@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TechnoDiance23/turquastra-world-data/manifests/schema/sources.schema.json",
+  "title": "Turquastra World Data – pinned upstream sources",
+  "type": "object",
+  "required": ["sources"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "description": {"type": "string"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provider", "title", "version", "url", "filename", "sha256", "licence", "licence_url", "roles"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9.-]+$"},
+          "provider": {"type": "string"},
+          "title": {"type": "string"},
+          "version": {"type": "string"},
+          "url": {"type": "string", "pattern": "^https://"},
+          "filename": {"type": "string"},
+          "download": {"type": "boolean"},
+          "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "sha256_verified_on": {"type": ["string", "null"]},
+          "sha256_note": {"type": "string"},
+          "licence": {"type": "string"},
+          "licence_url": {"type": "string", "pattern": "^https://"},
+          "roles": {"type": "array", "minItems": 1, "items": {"enum": ["published-derivative", "candidate-input", "script-only", "qa-only"]}}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
