@@ -105,7 +105,7 @@
       "download": false,
       "sha256": "e498ab9c4fc2ea69526330ad149678b2f13613b86bc7e9132200a3a57662d7ed",
       "sha256_verified_on": null,
-      "sha256_note": "Digest of the equirectangular mosaic assembled by the legacy build from GIBS WMS responses. GIBS re-encodes on request, so a fresh retrieval (scripts: python -m twd.gibs) is not guaranteed to be byte-identical.",
+      "sha256_note": "Digest of the equirectangular mosaic assembled by the legacy build from GIBS WMS responses; the same value is recorded as sourceSha256 in the legacy build's tile manifest. The release workflow builds against this pin without --allow-unpinned. GIBS re-encodes on request, so a fresh retrieval (scripts: python -m twd.gibs) is not guaranteed to be byte-identical; if it differs, twd.raster stops and the satellite tiles must be released as a new dataset version with a newly recorded digest.",
       "licence": "LicenseRef-NASA-Imagery",
       "licence_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
       "roles": ["published-derivative"]
@@ -132,7 +132,7 @@
       "filename": "gbOpen",
       "download": false,
       "sha256": null,
-      "sha256_note": "One file per country; fetched by scripts/coast/gbdl.py, which records each file's licence and URL.",
+      "sha256_note": "One file per country; fetched by scripts/coast/gbdl.py, which records each file's licence, URL and SHA-256 (https downloads from an allow-list of hosts only).",
       "licence": "LicenseRef-geoBoundaries-PerFile",
       "licence_url": "https://www.geoboundaries.org/#usage",
       "roles": ["candidate-input"]

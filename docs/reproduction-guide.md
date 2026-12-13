@@ -33,12 +33,18 @@ python -m twd.raster ../.cache/downloads/natural-earth-1-hr-lc-sr-w-dr/NE1_HR_LC
 python -m twd.raster ../.cache/downloads/natural-earth-sr-hr/SR_HR.zip ../.cache/work/relief --source-id natural-earth-sr-hr
 
 python -m twd.gibs ../.cache/work/bluemarble.png          # NASA GIBS WMS mosaic
-python -m twd.raster ../.cache/work/bluemarble.png ../.cache/work/satellite --source-id nasa-blue-marble-ng-gibs --allow-unpinned
+python -m twd.raster ../.cache/work/bluemarble.png ../.cache/work/satellite --source-id nasa-blue-marble-ng-gibs
 ```
 
 If Natural Earth has re-issued the raster archives, `twd.download` stops with a digest mismatch: that is
 intended. Record the new digest as a new source version and treat the output as a new dataset version. GIBS
-mosaics are not guaranteed to be byte-identical across retrievals (see `manifests/sources.json`).
+mosaics are not guaranteed to be byte-identical across retrievals (see `manifests/sources.json`). The mosaic is
+pinned to the digest the 0.1.0 satellite tiles were built from (`e498ab9c…`, also recorded as `sourceSha256` in the
+tiles' `manifest.json`), and the release workflow does not pass `--allow-unpinned`: if a fresh `twd.gibs` mosaic
+differs, `twd.raster` stops. Treat that like a re-issued Natural Earth archive: record the new digest (written to
+`bluemarble.json` by `twd.gibs`) as a new source version and release the satellite tiles as a new dataset version.
+`--allow-unpinned` is for local experiments only; even then, the asset digests in `manifests/datasets.json` (checked
+by `python -m twd.validate --dist`) stop a release whose tiles differ from the recorded ones.
 
 ## 4. Release assets
 

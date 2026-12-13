@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Assemble NASA Blue Marble: Next Generation from NASA GIBS (WMS, EPSG:4326) into one equirectangular PNG.
 
-The result is the input for `python -m twd.raster ... --source-id nasa-blue-marble-ng-gibs --allow-unpinned`.
-GIBS renders WMS responses on request, so the assembled mosaic is not guaranteed to be byte-identical to the one the
-0.1.0 satellite overview was built from (its digest is recorded in manifests/sources.json); the script records the
-digest of what it fetched in <output>.json.
+The result is the input for `python -m twd.raster ... --source-id nasa-blue-marble-ng-gibs`, which checks it against
+the digest pinned in manifests/sources.json. GIBS renders WMS responses on request, so the assembled mosaic is not
+guaranteed to be byte-identical to the one the 0.1.0 satellite overview was built from; the script records the digest
+of what it fetched in <output>.json (see docs/reproduction-guide.md for what to do when it differs).
 
 Credit (required by this repository's attribution policy): "NASA Earth Observatory (Reto Stöckli), Blue Marble:
 Next Generation; imagery served by NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data
