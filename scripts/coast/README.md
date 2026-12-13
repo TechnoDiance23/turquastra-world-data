@@ -14,13 +14,13 @@ cd scripts
 python -m twd.download osm-land-polygons-split-4326 --record      # pin the digest you build from
 python -m twd.download natural-earth-admin1-10m
 W=../.cache/work/coast && mkdir -p $W/gb
-python -m coast.land ../.cache/downloads/osm-land-polygons-split-4326/land-polygons-split-4326.zip $W/land.npy
+python -m coast.land ../.cache/downloads/osm-land-polygons-split-4326/land-polygons-split-4326.zip $W/land.npz
 # Put the geoBoundaries API listings in $W/gb/adm1.json and $W/gb/adm2.json, then:
 python -m coast.gbdl $W/gb                                          # obeys [coast] gbopen_allow
-python -m coast.gbproj $W/gb $W/gb.npy
-python -m coast.conflate ../.cache/downloads/natural-earth-admin1-10m/ne_10m_admin_1_states_provinces.geojson $W/land.npy $W/gb.npy $W/run
-python -m coast.repair $W/run $W/land.npy
-python -m coast.qa $W/run $W/land.npy [--gshhg GSHHS_f_L1.shp] [--worldcover <tiles dir>]
+python -m coast.gbproj $W/gb $W/gb.npz
+python -m coast.conflate ../.cache/downloads/natural-earth-admin1-10m/ne_10m_admin_1_states_provinces.geojson $W/land.npz $W/gb.npz $W/run
+python -m coast.repair $W/run $W/land.npz
+python -m coast.qa $W/run $W/land.npz [--gshhg GSHHS_f_L1.shp] [--worldcover <tiles dir>]
 python -m coast.write_geojson $W/run ../.cache/downloads/natural-earth-admin1-10m/ne_10m_admin_1_states_provinces.geojson ../dist/admin1-osm-coastline.geojson.gz
 ```
 

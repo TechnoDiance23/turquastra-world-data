@@ -3,8 +3,8 @@
 """Stage 3: region = Natural Earth admin-1 region ∩ OSM land mask; land no region covers is assigned only by a
 single shared border or by geoBoundaries gbOpen membership; everything ambiguous goes to a manual-review list.
 
-Usage: python -m coast.conflate <ne_admin1.geojson> <land.npy> <gb.npy> <run_dir>
-Writes <run_dir>/final.npy (WKB per region, in adm1_code order) and <run_dir>/conflate.json (statistics, overlaps,
+Usage: python -m coast.conflate <ne_admin1.geojson> <land.npz> <gb.npz> <run_dir>
+Writes <run_dir>/final.npz (WKB per region, in adm1_code order) and <run_dir>/conflate.json (statistics, overlaps,
 review list). Region order is the Natural Earth adm1_code sort order; it decides which region keeps a contested
 sliver, so it is part of the method and must not change between runs.
 """
@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 from shapely.strtree import STRtree
 
-from .common import CLIP, GR, poly, project
+from .common import CLIP, GR, load_arrays, load_geoms, poly, project, save_geoms
 
 
 def main(argv=None):
@@ -39,14 +39,14 @@ def main(argv=None):
                 ne_overlaps.append([keys[i], keys[j], float(shapely.area(o))])
                 P[j] = poly(shapely.difference(P[j], P[i], **GR))
     print("ne overlaps", len(ne_overlaps), flush=True)
-    L = shapely.from_wkb(np.load(land_path, allow_pickle=True))
+    L = load_geoms(land_path)
     ltree = STRtree(L)
-    cache = out_dir + "/stage.npy"
+    cache = out_dir + "/stage.npz"
     if os.path.exists(cache):
-        cw, lw, meta_c = np.load(cache, allow_pickle=True)
-        core = shapely.from_wkb(cw)
-        left = shapely.from_wkb(lw)
-        cut, sea = meta_c
+        core = load_geoms(cache, "core")
+        left = load_geoms(cache, "left")
+        meta_c = load_arrays(cache)
+        cut, sea = int(meta_c["cut"]), meta_c["sea"].tolist()
     else:
         core, cut, sea = [], 0, []
         for p in P:
@@ -70,10 +70,9 @@ def main(argv=None):
         left = left[shapely.get_type_id(left) == 3]
         print("uncovered components", len(left), flush=True)
         os.makedirs(out_dir, exist_ok=True)
-        np.save(cache, np.array([shapely.to_wkb(core), shapely.to_wkb(left), (cut, sea)], dtype=object), allow_pickle=True)
+        save_geoms(cache, core_geoms=core, left_geoms=left, cut=np.int64(cut), sea=np.array(sea, dtype=np.float64))
 
-    gw, giso, gname = np.load(gb_path, allow_pickle=True)
-    G = shapely.from_wkb(gw)
+    G = load_geoms(gb_path)
     gtree = STRtree(G)
     mcache = {}
 
@@ -170,7 +169,7 @@ def main(argv=None):
             g = shapely.multipolygons(parts)
         final.append(g)
     os.makedirs(out_dir, exist_ok=True)
-    np.save(out_dir + "/final.npy", shapely.to_wkb(final), allow_pickle=True)
+    save_geoms(out_dir + "/final.npz", final)
     json.dump({"keys": keys, "country": country, "ne_overlaps": ne_overlaps, "coast_cut": cut, "sea_removed": sea,
                "stats": stats, "fallback": fallback, "review": review},
               open(out_dir + "/conflate.json", "w", encoding="utf-8"))

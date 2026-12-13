@@ -11,12 +11,11 @@ import gzip
 import json
 import sys
 
-import numpy as np
 import shapely
 
 from twd.gridpath import to_lonlat
 
-from .common import GRID
+from .common import GRID, load_geoms
 
 SPECK = 4.0
 ATTRIBUTION = ("© OpenStreetMap contributors (ODbL 1.0); geoBoundaries gbOpen (per-file licences, see "
@@ -42,7 +41,7 @@ def main(argv=None):
     run, ne_path, out = (argv or sys.argv[1:])[:3]
     info = json.load(open(run + "/conflate.json", encoding="utf-8"))
     ne = {f["properties"]["adm1_code"]: f["properties"] for f in json.load(open(ne_path, encoding="utf-8"))["features"]}
-    F = shapely.from_wkb(np.load(run + "/final.npy", allow_pickle=True))
+    F = load_geoms(run + "/final.npz")
     feats, dropped = [], 0
     for k, g in zip(info["keys"], F):
         g, d = despeck(g)

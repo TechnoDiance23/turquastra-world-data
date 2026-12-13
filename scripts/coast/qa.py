@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Stage 4: topology QA of the conflated regions, plus optional external checks.
 
-Usage: python -m coast.qa <run_dir> <land.npy> [--gshhg <GSHHS_f_L1.shp>] [--worldcover <dir of 3°x3° tiles>]
+Usage: python -m coast.qa <run_dir> <land.npz> [--gshhg <GSHHS_f_L1.shp>] [--worldcover <dir of 3°x3° tiles>]
 
 GSHHG (LGPL-3.0-or-later) and ESA WorldCover (CC BY 4.0) are QA references only: they are read to measure agreement
 at the check sites in places.py and never enter any output geometry or any distributed file.
@@ -16,7 +16,7 @@ import numpy as np
 import shapely
 from shapely.strtree import STRtree
 
-from .common import GR, poly, project
+from .common import GR, load_geoms, poly, project
 from .places import PLACES
 
 
@@ -66,8 +66,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     info = json.load(open(a.run + "/conflate.json", encoding="utf-8"))
     keys, country = info["keys"], info["country"]
-    F = shapely.from_wkb(np.load(a.run + "/final.npy", allow_pickle=True))
-    L = shapely.from_wkb(np.load(a.land, allow_pickle=True))
+    F = load_geoms(a.run + "/final.npz")
+    L = load_geoms(a.land)
     q, ftree, ltree = topology(F, keys, L)
     q["manual_review_area"] = sum(r["area"] for r in info["review"])
     q["unexplained_gap_area"] = q["land_not_in_any_region_area"] - q["manual_review_area"]

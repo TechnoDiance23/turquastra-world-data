@@ -1,17 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Mehmet Timur AKGÜL
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Stage 1: OSM processed land polygons -> projected, grid-snapped land mask pieces (.npy of WKB).
+"""Stage 1: OSM processed land polygons -> projected, grid-snapped land mask pieces (.npz of WKB bytes, no pickle).
 
-Usage: python -m coast.land <land-polygons-split-4326.zip|.shp> <out/land.npy>
+Usage: python -m coast.land <land-polygons-split-4326.zip|.shp> <out/land.npz>
 Requires pyogrio (pip install .[coast]).
 """
 import sys
 
-import numpy as np
 import shapely
 from pyogrio.raw import read
 
-from .common import CLIP, project
+from .common import CLIP, project, save_geoms
 
 
 def main(argv=None):
@@ -27,7 +26,7 @@ def main(argv=None):
     p = shapely.set_precision(p, 1.0)
     p = p[~shapely.is_empty(p) & (shapely.area(p) > 0)]
     print("pieces", len(p), "vertices", int(shapely.get_num_coordinates(p).sum()), flush=True)
-    np.save(out, shapely.to_wkb(p), allow_pickle=True)
+    save_geoms(out, p)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Stage 2: gbOpen units -> projected, repaired, simplified to the grid. Used as administrative-membership evidence.
 
-Usage: python -m coast.gbproj <work_dir with *-adm?.geojson> <out/gb.npy>
+Usage: python -m coast.gbproj <work_dir with *-adm?.geojson> <out/gb.npz>
 """
 import glob
 import os
@@ -12,7 +12,7 @@ import numpy as np
 import shapely
 from pyogrio.raw import read
 
-from .common import CLIP, project
+from .common import CLIP, project, save_geoms
 
 
 def main(argv=None):
@@ -37,7 +37,7 @@ def main(argv=None):
             iso.append(os.path.basename(f)[:3])
             name.append(n)
         print(os.path.basename(f), len(g), flush=True)
-    np.save(out_path, np.array([shapely.to_wkb(out), iso, name], dtype=object), allow_pickle=True)
+    save_geoms(out_path, out, iso=np.array(iso, dtype=str), name=np.array(name, dtype=str))
     print("units", len(out))
 
 

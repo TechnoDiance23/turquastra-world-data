@@ -3,19 +3,18 @@
 """Stage 3b: remove grid-snapping crumbs over the sea and sub-cell overlaps between neighbours; every repair recorded.
 
 An overlap stays with the earlier region (adm1_code order) and is removed from the later one, so no gap appears.
-Usage: python -m coast.repair <run_dir> <land.npy>
+Usage: python -m coast.repair <run_dir> <land.npz>
 """
 import json
 import shutil
 import sys
 
-import numpy as np
 import shapely
 from shapely.strtree import STRtree
 
 from twd.paths import config
 
-from .common import GR, TOP, W, poly
+from .common import GR, TOP, W, load_geoms, poly, save_geoms
 from .lagoon import open_garabogazkol
 
 
@@ -23,9 +22,9 @@ def main(argv=None):
     run, land_path = (argv or sys.argv[1:])[:2]
     info = json.load(open(run + "/conflate.json", encoding="utf-8"))
     keys = info["keys"]
-    shutil.copy(run + "/final.npy", run + "/final-before-repair.npy")
-    F = shapely.from_wkb(np.load(run + "/final.npy", allow_pickle=True))
-    L = shapely.from_wkb(np.load(land_path, allow_pickle=True))
+    shutil.copy(run + "/final.npz", run + "/final-before-repair.npz")
+    F = load_geoms(run + "/final.npz")
+    L = load_geoms(land_path)
     lt = STRtree(L)
     fixed, clipped = [], []
     fb = set(info["fallback"])
@@ -65,7 +64,7 @@ def main(argv=None):
     if lagoon_region in keys:
         k = keys.index(lagoon_region)
         F[k] = poly(open_garabogazkol(F[k], W, TOP))
-    np.save(run + "/final.npy", shapely.to_wkb(F), allow_pickle=True)
+    save_geoms(run + "/final.npz", F)
     info["overlap_repairs"] = fixed
     info["sea_crumbs_clipped"] = clipped
     json.dump(info, open(run + "/conflate.json", "w", encoding="utf-8"))
