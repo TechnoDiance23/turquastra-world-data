@@ -1,0 +1,22 @@
+NASA imagery – terms of use summary (not a licence granted by the Turquastra World Data author)
+
+Files carrying this identifier are reprojections of NASA Blue Marble: Next Generation imagery
+(produced by Reto Stöckli, NASA Earth Observatory, NASA Goddard Space Flight Center), retrieved through
+NASA's Global Imagery Browse Services (GIBS). The Turquastra World Data author claims no rights in this imagery.
+
+NASA's published guidance (checked 2026-12-13):
+- https://www.nasa.gov/nasa-brand-center/images-and-media/ – NASA still images, audio files and video generally
+  are not subject to copyright in the United States; NASA should be acknowledged as the source of the material;
+  NASA material may not be used to state or imply NASA endorsement of a commercial product, service or activity;
+  the NASA insignia, logotype and other identifiers are not in the public domain and are governed separately.
+- https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/ – credit "NASA Earth Observatory".
+- https://www.earthdata.nasa.gov/learn/use-data/data-use-policy – unlabelled NASA-led mission data are generally
+  available without restriction (CC0); dataset citation and the GIBS acknowledgement are requested.
+
+Conditions applied by this repository when redistributing these files:
+1. Keep the credit: "Blue Marble: Next Generation imagery courtesy of NASA Earth Observatory (Reto Stöckli).
+   We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS),
+   part of NASA's Earth Science Data and Information System (ESDIS)."
+2. Do not state or imply that NASA endorses Turquastra World Data or any product built with it.
+3. Do not use the NASA insignia or logotype.
+4. NASA's guidance addresses United States copyright only; users elsewhere should check local law.

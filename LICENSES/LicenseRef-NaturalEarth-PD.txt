@@ -1,0 +1,29 @@
+Natural Earth – public domain
+
+The following is the licence statement published by Natural Earth
+(https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md; terms of use:
+https://www.naturalearthdata.com/about/terms-of-use/, checked 2026-12-13). It is reproduced verbatim:
+
+  Everything here is public domain.
+
+  All versions of Natural Earth raster + vector map data found on this website are in the public domain.
+  You may use the maps in any manner, including modifying the content and design, electronic dissemination,
+  and offset printing. The primary authors, Tom Patterson and Nathaniel Vaughn Kelso, and all other
+  contributors renounce all financial claim to the maps and invites you to use them for personal,
+  educational, and commercial purposes.
+
+  No permission is needed to use Natural Earth. Crediting the authors is unnecessary.
+
+  However, if you wish to cite the map data, simply use one of the following.
+
+      Short text: Made with Natural Earth.
+
+      Long text: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+Natural Earth's terms of use add: "The authors provide Natural Earth as a public service and are not
+responsible for any problems relating to accuracy, content, design, and how it is used."
+
+Files in Turquastra World Data that carry this identifier are derived from Natural Earth data. The Natural Earth
+data itself remains in the public domain and is not relicensed. Where such a file is marked
+"LicenseRef-NaturalEarth-PD AND CC0-1.0", any rights the Turquastra World Data author may hold in the processing
+(selection, simplification, reprojection, rasterisation) are waived under CC0 1.0 (see LICENSES/CC0-1.0.txt).

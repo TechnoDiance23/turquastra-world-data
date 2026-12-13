@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 Mehmet Timur AKGÜL
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Pipeline configuration. Every path is relative to the repository root unless absolute.
+# Nothing here points at a production system; downloads land in the gitignored cache directory.
+
+[paths]
+cache = ".cache/downloads"        # verified upstream downloads (gitignored)
+work = ".cache/work"              # intermediate build products (gitignored)
+dist = "dist"                     # release assets (gitignored)
+
+[grid]
+# The cropped spherical-Mercator grid shared by every raster and grid-path product (see geometry/grid-mercator-v1.json).
+spec = "geometry/grid-mercator-v1.json"
+
+[admin1]
+source = "natural-earth-admin1-10m"
+# shapely.coverage_simplify tolerance (degrees); 0.08 keeps the GeoJSON under ~5 MB while preserving shared edges.
+simplify_tolerance = 0.08
+coordinate_precision = 0.0001       # degrees, about 11 m at the equator
+output = "boundaries/natural-earth-admin1/admin1-simplified.geojson"
+adjacency_output = "adjacency/natural-earth-admin1/admin1-adjacency.csv"
+# Shared borders shorter than this (km) are treated as point contacts and dropped from the adjacency table.
+min_shared_border_km = 0.05
+# Boundary segments closer than this (degrees, ~110 m) to a neighbour's boundary count as shared (closes NE slivers).
+adjacency_tolerance_deg = 0.001
+
+[raster]
+tile = 512
+detail_cols = 40
+overview_width = 4096
+
+[water]
+sources = ["natural-earth-lakes-10m", "natural-earth-lakes-europe-10m", "natural-earth-lakes-north-america-10m", "natural-earth-rivers-10m"]
+width = 8192
+supersample = 2
+output = "hydrography/natural-earth-inland-water/water-mask.webp"
+
+[terrain_tiles]
+upstream = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
+max_zoom = 12
+max_tiles_per_run = 2000
+
+[coast]
+# geoBoundaries gbOpen licences accepted by default when building the OSM coastline candidate.
+# Only licences whose official text was checked for this release are listed; see docs/licensing-matrix.md.
+gbopen_allow = [
+  "Public Domain",
+  "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+  "Open Data Commons Open Database License 1.0",
+  "Open Data Commons Public Domain Dedication and License (PDDL) v1.0",
+  "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "Creative Commons Attribution 4.0 (CC BY 4.0)",
+]
+# Licences that need an owner/legal decision before they may be enabled (kept out by default).
+gbopen_review = [
+  "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+  "Creative Commons Attribution 3.0 License",
+  "Creative Commons Attribution 2.5 Generic",
+  "Creative Commons Attribution 2.5 India (CC BY 2.5 IN)",
+  "Open Government Canada 2.0",
+  "Open Government Licence v3.0",
+  "Etalab Open License 2.0",
+  "Data license Germany - Attribution - Version 2.0",
+]
+# Licences judged incompatible with ODbL redistribution of the merged database.
+gbopen_exclude = [
+  "Singapore Open Data License Version 1.0",
+]
+# Natural Earth region whose coast is repaired from coastlines/garabogazkol (the Caspian / Garabogazköl seam).
+lagoon_region = "TKM-351"

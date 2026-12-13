@@ -1,0 +1,11 @@
+Turquastra brand assets
+
+Copyright (c) 2026 Mehmet Timur AKGÜL. All rights reserved.
+
+The names "Turquastra" and "Turquastra World Data", the marks, wordmarks, project logos and social preview images
+are not covered by the software licence (AGPL-3.0-only) or by any dataset licence in this repository.
+
+You may use the assets unmodified only to refer to the project, for example in links, articles or listings.
+Any other use requires prior written permission from the copyright holder.
+
+The lettering in the assets was drawn with the Inter typeface, licensed under the SIL Open Font License 1.1.
