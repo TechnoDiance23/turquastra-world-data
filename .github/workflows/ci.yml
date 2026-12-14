@@ -61,9 +61,11 @@ jobs:
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           # Release download URLs are placeholders until the first data release exists.
+          # earthdata.nasa.gov answers automated clients with 403, so it is checked by hand.
           args: >-
             --no-progress --max-retries 3
             --exclude 'releases/download'
             --exclude '^https://github.com/TechnoDiance23/turquastra-world-data'
+            --exclude '^https://www\.earthdata\.nasa\.gov/'
             './**/*.md'
           fail: true
