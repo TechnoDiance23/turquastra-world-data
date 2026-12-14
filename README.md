@@ -11,6 +11,16 @@ repository encodes gameplay, player data or server details.
 > **Status:** release 0.1.0 is prepared. No GitHub Release exists yet, so every download link to a
 > release asset in this repository is a **placeholder** until the first `data-v0.1.0` release is published.
 
+## Why it is open
+
+Turquastra projects are published in the open so that anyone can use, study, change and build on them, whether they are
+people doing the work by hand or AI agents working on their behalf. The aim is useful software and data that helps both
+people and AI systems do good work.
+
+Good maps start with trustworthy data. Every file here records where it came from, under which licence, and how it was
+built, so that people and AI systems alike can verify a dataset before relying on it, and rebuild it from the original
+sources. Third-party data keeps its original licence.
+
 ## What is here
 
 | Layer | Path | Source | Licence of the data |
